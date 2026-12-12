@@ -1,5 +1,5 @@
 import { requireCronSecret } from "@/lib/pm25CronAuth";
-import { syncPm25Hourly } from "@/lib/pm25Sync";
+import { syncPm25Hourly, syncPm25Gistda } from "@/lib/pm25Sync";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -12,9 +12,12 @@ export default async function handler(req, res) {
   }
 
   try {
-    const result = await syncPm25Hourly();
+    // GISTDA แยกอิสระ — ล้มเองได้โดยไม่กระทบสถานะของ DustBoy
+    const [result, gistda] = await Promise.all([syncPm25Hourly(), syncPm25Gistda()]);
     const status = result.success ? 200 : 502;
-    return res.status(status).json({ success: result.success, job: "hourly", ...result });
+    return res
+      .status(status)
+      .json({ success: result.success, job: "hourly", ...result, gistda });
   } catch (error) {
     console.error("cron pm25 hourly error:", error);
     return res.status(500).json({

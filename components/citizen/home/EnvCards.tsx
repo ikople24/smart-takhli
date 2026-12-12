@@ -3,22 +3,14 @@
 // + ชิปสถานะซ้ายล่าง/เวลาขวาล่าง · ดึงจาก endpoint เดิม:
 // /api/pm25/dashboard (Mongo cache — แนวโน้ม 7 วันจาก dailyAverages ต่อท้ายด้วย
 // ค่าล่าสุดให้จุดปลายตรงกับเลขใหญ่) และ /api/smart-papar/water-quality/public-latest
-// (field recent) · กดการ์ด PM เปิด dashboard ตัวเต็มเดิมใน modal
+// (field recent) · กดการ์ด PM → /pm25 (หน้าเต็มคุณภาพอากาศ — แทน modal Pm25InfoModalContent เดิม)
 // · กดการ์ดน้ำประปา → /papar (หน้าสรุปคุณภาพน้ำ 30 วัน + งานโบตะกอน · ปุ่มท้ายหน้าไปฟอร์มโบตะกอนของเจ้าหน้าที่)
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { pm25Level } from "@/lib/citizen/pm25Level";
 import { waterLevel } from "@/lib/citizen/waterLevel";
 import { useCountUp } from "@/components/site-stats/useCountUp";
 import Sparkline from "./Sparkline";
-
-// modal ข้อมูลคุณภาพอากาศ "ตัวจริง" จากหน้าปัดเดิม (ลาก recharts มาด้วย —
-// โหลดเมื่อผู้ใช้กดเปิดเท่านั้น)
-const Pm25InfoModalContent = dynamic(
-  () => import("@/components/Pmdata").then((m) => m.Pm25InfoModalContent),
-  { ssr: false }
-);
 
 type Level = { key: string; label: string; chipBg: string; chipText: string; dot: string };
 
@@ -89,15 +81,11 @@ function CardBody({
 export default function EnvCards() {
   const [pm, setPm] = useState<string | number | null>(null);
   const [pmTrend, setPmTrend] = useState<number[]>([]);
-  const [pmDaily, setPmDaily] = useState<{ date: string; avg: number }[]>([]);
-  const [pmMonthly, setPmMonthly] = useState<unknown[]>([]);
-  const [pmLatest, setPmLatest] = useState<Record<string, unknown> | null>(null);
   const [pmTime, setPmTime] = useState("");
   const [ntu, setNtu] = useState<string | number | null>(null);
   const [waterTrend, setWaterTrend] = useState<number[]>([]);
   const [waterDate, setWaterDate] = useState("");
   const [loading, setLoading] = useState(true);
-  const [showPmDetail, setShowPmDetail] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -108,13 +96,10 @@ export default function EnvCards() {
       ]);
       if (!alive) return;
       if (pmRes.status === "fulfilled" && pmRes.value?.success && pmRes.value.latest) {
-        const { latest, dailyAverages, monthlyAverages } = pmRes.value;
+        const { latest, dailyAverages } = pmRes.value;
         setPm(latest.pm25);
-        setPmLatest(latest);
-        setPmMonthly(monthlyAverages || []);
         setPmTime(latest.Time?.slice(0, 5) || "");
         const rows = (dailyAverages || []).filter((d: { avg: number }) => Number.isFinite(Number(d.avg)));
-        setPmDaily(rows);
         const daily = rows.map((d: { avg: number }) => Number(d.avg));
         const latestNum = parseInt(String(latest.pm25), 10);
         setPmTrend(Number.isFinite(latestNum) ? [...daily, latestNum] : daily);
@@ -162,10 +147,9 @@ export default function EnvCards() {
   return (
     <>
       <div className="mx-4 mt-3 flex gap-2.5">
-        <button
-          type="button"
-          onClick={() => setShowPmDetail(true)}
-          aria-label="ดูรายละเอียด PM2.5"
+        <Link
+          href="/pm25"
+          aria-label="ดูรายละเอียดคุณภาพอากาศ PM2.5"
           className={`${card} transition hover:-translate-y-0.5`}
         >
           <CardBody
@@ -184,7 +168,7 @@ export default function EnvCards() {
             time={pmTime}
             trendLabel="แนวโน้ม PM2.5 เฉลี่ยรายวัน 7 วันย้อนหลังถึงค่าล่าสุด"
           />
-        </button>
+        </Link>
         <Link
           href="/papar"
           aria-label="ดูคุณภาพน้ำประปาย้อนหลัง"
@@ -206,15 +190,6 @@ export default function EnvCards() {
           />
         </Link>
       </div>
-
-      {showPmDetail && (
-        <Pm25InfoModalContent
-          onClose={() => setShowPmDetail(false)}
-          latest={pmLatest}
-          dailyAverages={pmDaily}
-          monthlyAverages={pmMonthly}
-        />
-      )}
     </>
   );
 }

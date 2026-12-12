@@ -103,10 +103,10 @@ const Layout = ({ children }) => {
   }
 
   // หน้าฝั่งประชาชนโฉมใหม่ (citizen shell) มี chrome ของตัวเอง — ไม่ครอบ layout เดิม
-  // (/, /report, /status, /activities, /papar + /papar/report (exact — /papar/flushing ยังใช้ layout เดิม), /flood/* —
+  // (/, /report, /status, /activities, /pm25, /papar + /papar/report (exact — /papar/flushing ยังใช้ layout เดิม), /flood/* —
   //  /elderly/checkin — หน้า public อื่นเช่น /garbage /complaint ยังใช้ layout เดิม)
   const isCitizenRoute =
-    ["/", "/report", "/activities", "/papar", "/papar/report"].includes(router.pathname) ||
+    ["/", "/report", "/activities", "/pm25", "/papar", "/papar/report"].includes(router.pathname) ||
     router.pathname.startsWith("/status") ||
     router.pathname === "/flood" ||
     router.pathname.startsWith("/flood/") ||
