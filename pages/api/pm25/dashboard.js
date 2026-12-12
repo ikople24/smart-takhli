@@ -1,6 +1,7 @@
 import dbConnect from "@/lib/dbConnect";
 import Pm25Settings from "@/models/Pm25Settings";
 import { getPm25DashboardPayload } from "@/lib/pm25Data";
+import { getGistdaFromCache } from "@/lib/pm25Sync";
 
 async function resolveDataMode(req) {
   const forceMode =
@@ -25,9 +26,13 @@ export default async function handler(req, res) {
 
   try {
     const dataMode = await resolveDataMode(req);
-    const payload = await getPm25DashboardPayload(dataMode);
+    const [payload, gistda] = await Promise.all([
+      getPm25DashboardPayload(dataMode),
+      // ค่าเทียบ GISTDA (ดาวเทียม) — ล้มได้ ไม่กระทบค่าหลัก
+      getGistdaFromCache().catch(() => null),
+    ]);
     res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
-    return res.status(200).json({ success: true, ...payload });
+    return res.status(200).json({ success: true, ...payload, gistda });
   } catch (error) {
     console.error("pm25 dashboard error:", error);
     return res.status(500).json({
