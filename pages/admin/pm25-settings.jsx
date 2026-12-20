@@ -2,10 +2,15 @@ import { useEffect, useState } from "react";
 import Head from "next/head";
 import { useAuth } from "@clerk/nextjs";
 import Swal from "sweetalert2";
-import { RefreshCw, Save, Cloud, Sheet, Radio } from "lucide-react";
+import { RefreshCw, Save, Cloud, Sheet, Radio, Cpu } from "lucide-react";
 import ExportPm25Monthly from "@/components/pm25/ExportPm25Monthly";
 
 const MODE_OPTIONS = [
+  {
+    value: "device_with_api_fallback",
+    label: "เครื่องวัดเทศบาล (ค่าสด) + DustBoy สำรอง",
+    desc: "ค่าล่าสุดจากเครื่องวัดที่ส่งเข้า MongoDB โดยตรง · สรุปรายวัน/รายเดือนยังใช้ DustBoy · ถ้าเครื่องไม่ส่งค่าเกิน 30 นาทีจะใช้ค่า DustBoy แทนอัตโนมัติ",
+  },
   {
     value: "sheet_with_api_fallback",
     label: "Sheet หลัก + DustBoy สำรอง (แนะนำ)",
@@ -285,6 +290,11 @@ export default function Pm25SettingsPage() {
                   <h2 className="card-title text-lg">สถานะการเชื่อมต่อ</h2>
                   <ul className="space-y-2 text-sm">
                     <li className="flex items-center gap-2">
+                      <Cpu className="w-4 h-4 text-purple-600" />
+                      เครื่องวัดเทศบาล → MongoDB (
+                      <code className="bg-gray-100 px-1 rounded">pm25_device_readings</code>)
+                    </li>
+                    <li className="flex items-center gap-2">
                       <Sheet className="w-4 h-4 text-green-600" />
                       Google Sheet (realtime)
                     </li>
@@ -313,6 +323,15 @@ export default function Pm25SettingsPage() {
                 <div className="card-body">
                   <h2 className="card-title text-lg">ทดสอบการเชื่อมต่อ</h2>
                   <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      disabled={testing !== null}
+                      onClick={() => runTest("device")}
+                    >
+                      <Cpu className="w-4 h-4" />
+                      ทดสอบเครื่องวัด
+                    </button>
                     <button
                       type="button"
                       className="btn btn-outline btn-sm"
@@ -352,6 +371,23 @@ export default function Pm25SettingsPage() {
 
                   {testResults && (
                     <div className="mt-4 space-y-3 text-sm">
+                      {testResults.device && (
+                        <div className="p-3 bg-gray-50 rounded-lg">
+                          <div className="flex justify-between items-center mb-1">
+                            <span className="font-medium">เครื่องวัดเทศบาล (MongoDB)</span>
+                            {statusBadge(testResults.device.ok)}
+                          </div>
+                          {testResults.device.pm25 != null && (
+                            <p>
+                              ค่าล่าสุด PM2.5: {testResults.device.pm25} µg/m³ — {testResults.device.date}{" "}
+                              {testResults.device.time}
+                            </p>
+                          )}
+                          {testResults.device.error && (
+                            <p className="text-red-600">{testResults.device.error}</p>
+                          )}
+                        </div>
+                      )}
                       {testResults.sheet && (
                         <div className="p-3 bg-gray-50 rounded-lg">
                           <div className="flex justify-between items-center mb-1">
@@ -394,6 +430,11 @@ export default function Pm25SettingsPage() {
                               แหล่ง: {testResults.dashboard.source}
                               {testResults.dashboard.fallback ? " (fallback)" : ""} — PM2.5:{" "}
                               {testResults.dashboard.pm25}
+                              {testResults.dashboard.deviceError && (
+                                <span className="block text-amber-600">
+                                  {testResults.dashboard.deviceError}
+                                </span>
+                              )}
                             </p>
                           ) : (
                             <p className="text-red-600">{testResults.dashboard.error}</p>

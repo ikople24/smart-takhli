@@ -11,10 +11,16 @@ import {
   PM25_SHEET_REALTIME_URL,
   PM25_SHEET_DAILY_URL,
 } from "@/lib/pm25Data";
-import { getPm25FromCache, syncPm25Hourly, syncPm25Daily, syncPm25Monthly } from "@/lib/pm25Sync";
+import {
+  getPm25FromCache,
+  getLatestDeviceReading,
+  syncPm25Hourly,
+  syncPm25Daily,
+  syncPm25Monthly,
+} from "@/lib/pm25Sync";
 import Pm25SyncLog from "@/models/Pm25SyncLog";
 
-const MODES = ["sheet_with_api_fallback", "sheet_only", "api_only"];
+const MODES = ["sheet_with_api_fallback", "sheet_only", "api_only", "device_with_api_fallback"];
 
 async function getSettingsDoc() {
   await dbConnect();
@@ -181,6 +187,23 @@ export default async function handler(req, res) {
         }
       }
 
+      if (target === "device" || target === "both") {
+        try {
+          const device = await getLatestDeviceReading();
+          results.device = device?.latest
+            ? {
+                ok: device.fresh,
+                pm25: device.latest.pm25,
+                time: device.latest.Time,
+                date: device.latest.date_select,
+                error: device.fresh ? null : "ค่าล่าสุดเก่ากว่า 30 นาที — เครื่องอาจไม่ได้ส่งข้อมูล",
+              }
+            : { ok: false, error: "ยังไม่มีค่าจากเครื่องวัด" };
+        } catch (err) {
+          results.device = { ok: false, error: err?.message };
+        }
+      }
+
       if (target === "cache" || target === "both") {
         const cache = await getPm25FromCache();
         results.cache = cache
@@ -197,6 +220,7 @@ export default async function handler(req, res) {
           fallback: dash.fallback,
           pm25: dash.latest?.pm25,
           error: dash.error,
+          deviceError: dash.deviceError,
         };
       }
 
