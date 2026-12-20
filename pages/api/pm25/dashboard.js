@@ -6,7 +6,7 @@ import { getGistdaFromCache } from "@/lib/pm25Sync";
 async function resolveDataMode(req) {
   const forceMode =
     typeof req.query.mode === "string" ? req.query.mode.trim() : "";
-  const allowed = ["sheet_with_api_fallback", "sheet_only", "api_only"];
+  const allowed = ["sheet_with_api_fallback", "sheet_only", "api_only", "device_with_api_fallback"];
   if (forceMode && allowed.includes(forceMode)) return forceMode;
 
   try {
