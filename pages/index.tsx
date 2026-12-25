@@ -18,6 +18,10 @@ import GarbageHomeCard from "@/components/garbage/GarbageHomeCard";
 import FloodReliefCard from "@/components/flood-relief/FloodReliefCard";
 import StatsRow from "@/components/citizen/home/StatsRow";
 import Footer from "@/components/Footer";
+import FestiveHero from "@/components/citizen/festive/FestiveHero";
+import { festiveArt } from "@/components/citizen/festive/art";
+import { useFestiveTheme } from "@/components/citizen/festive/useFestiveTheme";
+import { festiveThemeAt, type FestiveTheme } from "@/lib/festive/theme";
 import { useMenuStore } from "@/stores/useMenuStore";
 import { useHealthMenuStore } from "@/stores/useHealthMenuStore";
 import { BookOpen, Download } from "lucide-react";
@@ -27,7 +31,14 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 };
 
-export default function PreviewHome() {
+// คิดธีมเทศกาลฝั่งเซิร์ฟเวอร์ให้ HTML แรกมาถูกธีมเลย (ไม่กระพริบ) — สร้างหน้าใหม่ไม่เกินนาทีละครั้ง
+export function getStaticProps() {
+  return { props: { initialFestive: festiveThemeAt(new Date()) }, revalidate: 60 };
+}
+
+export default function PreviewHome({ initialFestive }: { initialFestive: FestiveTheme | null }) {
+  const festive = useFestiveTheme(initialFestive);
+  const art = festive ? festiveArt[festive] : null;
   const router = useRouter();
   const { menu, fetchMenu, menuLoading } = useMenuStore();
   const [hasFetched, setHasFetched] = useState(false);
@@ -81,25 +92,36 @@ export default function PreviewHome() {
           content="เทศบาลเมืองตาคลี ยินดีให้บริการทุกช่วงวัย ผู้สูงอายุและผู้พิการสามารถขอยืมกายอุปกรณ์ได้"
         />
       </Head>
-      <CitizenShell>
+      <CitizenShell festive={festive}>
         {/* หัวเรื่องหลักของหน้า — ซ่อนจากตา แต่ crawler เห็นและ screen reader อ่านเป็นอย่างแรก */}
         <h1 className="sr-only">
           เทศบาลเมืองตาคลี ยินดีให้บริการทุกช่วงวัย ผู้สูงอายุและผู้พิการสามารถขอยืมกายอุปกรณ์ได้
         </h1>
-        <HeaderCard />
+        {festive ? <FestiveHero theme={festive} /> : <HeaderCard />}
         {/* ศูนย์ช่วยเหลือน้ำท่วม — โชว์เฉพาะตอนศูนย์ฯ เปิด (FloodSettings.centerOpen) */}
         <FloodReliefCard />
-        <EnvCards />
+        {art ? (
+          <div className="fx relative mt-6 flow-root">
+            <EnvCards />
+            {/* ของประดับเกาะขอบบนการ์ด — ระยะ 12px คือ mt-3 ของ EnvCards */}
+            <div aria-hidden className="pointer-events-none absolute inset-x-4 top-3">
+              <art.EnvLeft />
+              <art.EnvRight />
+            </div>
+          </div>
+        ) : (
+          <EnvCards />
+        )}
 
         <section className="mx-4 mt-4">
           <h2 className="text-[15px] font-bold">ตารางรถเก็บขยะ</h2>
           <div className="mt-3">
-            <GarbageHomeCard />
+            <GarbageHomeCard festive={festive} />
           </div>
         </section>
 
-        <ComplaintCTA onStart={() => router.push("/report")} />
-        <ServiceGrid menu={menu} loading={menuLoading} onSelect={handleSelect} />
+        <ComplaintCTA onStart={() => router.push("/report")} festive={festive} />
+        <ServiceGrid menu={menu} loading={menuLoading} onSelect={handleSelect} festive={festive} />
 
         <section className="mx-4 mt-6">
           <h2 className="text-[15px] font-bold">ศูนย์กายอุปกรณ์</h2>
@@ -137,7 +159,13 @@ export default function PreviewHome() {
         <StatsRow />
 
         <Footer />
-        <div className="h-8" />
+        {art ? (
+          <div className="fx">
+            <art.FooterScene />
+          </div>
+        ) : (
+          <div className="h-8" />
+        )}
       </CitizenShell>
 
       {showSpecialForm && (

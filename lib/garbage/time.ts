@@ -82,7 +82,7 @@ export function weekdayOf(input: string | Date): Weekday {
 }
 
 /** จัดรูปแบบ Date เป็น "YYYY-MM-DD" ตามเวลาไทย */
-function formatDateBangkok(d: Date): string {
+export function formatDateBangkok(d: Date): string {
   const b = toBangkok(d);
   const mm = String(b.getUTCMonth() + 1).padStart(2, "0");
   const dd = String(b.getUTCDate()).padStart(2, "0");

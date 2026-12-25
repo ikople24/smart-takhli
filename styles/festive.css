@@ -1,0 +1,18 @@
+/* ธีมเทศกาลหน้าแรก (components/citizen/festive) — prefix fx- กันชนกับ keyframes อื่น */
+@keyframes fx-fall { from { transform: translate(0, -5vh); } 50% { transform: translate(20px, 50vh) rotate(270deg); } to { transform: translate(-6px, 105vh) rotate(540deg); } }
+@keyframes fx-blink { 0%, 45%, 100% { opacity: 1; } 60%, 85% { opacity: .35; } }
+@keyframes fx-drive { from { transform: translateX(-330px); } to { transform: translateX(460px); } }
+@keyframes fx-bob { 0%, 100% { transform: none; } 50% { transform: translateY(-3px) rotate(-1.2deg); } }
+@keyframes fx-swing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes fx-wave { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(22deg); } }
+@keyframes fx-float { 0%, 100% { transform: translateY(3px) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
+@keyframes fx-write { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -5% -20% 0); } }
+@keyframes fx-boom { 0% { transform: scale(.05); opacity: 0; } 15% { opacity: 1; } 60% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.15); opacity: 0; } }
+@keyframes fx-rise { from { transform: translate(0, 190px); } 50% { transform: translate(12px, 20px); } to { transform: translate(-4px, -190px); } }
+@keyframes fx-hop { 0%, 100% { transform: none; } 20% { transform: scale(1.08, .9); } 50% { transform: translateY(-26px) scale(.96, 1.05); } 80% { transform: scale(1.06, .93); } }
+@keyframes fx-pop { from { transform: scale(.3); opacity: 1; } to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+
+/* คนที่ตั้งเครื่องลดการเคลื่อนไหวต้องได้หน้านิ่ง — !important เพราะ animation อยู่ใน inline style */
+@media (prefers-reduced-motion: reduce) {
+  .fx, .fx * { animation: none !important; }
+}

@@ -1,5 +1,6 @@
 @import "tw-animate-css";
 @import "tailwindcss";
+@import "./festive.css";
 @plugin "daisyui";
 
 html {
