@@ -5,6 +5,9 @@ import { truckLabel, weekdayName } from "@/lib/garbage/labels";
 import { parseTrackedStop, trackedEta, TRACKED_STOP_KEY, type TrackedStop } from "@/lib/garbage/trackedStop";
 import { summarizeLive, type LiveTruckLite } from "@/lib/garbage/liveSummary";
 import TruckSprite from "./TruckSprite";
+import type { FestiveTheme } from "@/lib/festive/theme";
+import { festiveArt } from "@/components/citizen/festive/art";
+import FestiveWeek from "@/components/citizen/festive/FestiveWeek";
 
 const CLOCK_MS = 60_000;
 
@@ -16,7 +19,14 @@ const CLOCK_MS = 60_000;
  * นับถอยหลังได้เฉพาะวันเดียวกับที่กดติดตาม เพราะการ์ดนี้ยิงแค่ /live (ไม่มีตารางทั้งวัน)
  * จุดเดียวกันคนละวันรถถึงไม่ตรงกัน จึงเดาข้ามวันไม่ได้ — หน้า /garbage ที่มีตารางจริงคิดให้ทุกวัน
  */
-export default function GarbageHomeCard({ className = "" }: { className?: string }) {
+export default function GarbageHomeCard({
+  className = "",
+  festive = null,
+}: {
+  className?: string;
+  festive?: FestiveTheme | null;
+}) {
+  const art = festive ? festiveArt[festive] : null;
   const [trucks, setTrucks] = useState<LiveTruckLite[] | null>(null);
   const [tracked, setTracked] = useState<TrackedStop | null>(null);
   const [nowMin, setNowMin] = useState<number>(() => minutesNowInBangkok());
@@ -69,7 +79,8 @@ export default function GarbageHomeCard({ className = "" }: { className?: string
         className
       }
     >
-      <div className="flex items-start justify-between gap-2.5 px-5 pb-2 pt-4">
+      {art && <art.GarbageTop />}
+      <div className={"flex items-start justify-between gap-2.5 px-5 pb-2 " + (art ? "pt-1" : "pt-4")}>
         <div className="flex flex-col gap-1.5 text-left">
           <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[.1em] text-emerald-300">
             <span
@@ -96,14 +107,18 @@ export default function GarbageHomeCard({ className = "" }: { className?: string
 
       {/* แถบ 7 วัน — ไฮไลต์วันนี้ (ตารางมีข้อมูลครบทุกวันแล้ว จึงไม่ใช้บอกว่าวันไหนมีข้อมูล)
           ไม่ใส่ตัวอักษรวันตามแบบ — บรรทัดเล็กมุมขวาล่างบอกอยู่แล้วว่าวันนี้วันอะไร */}
-      <div className="flex gap-1.5 px-5" aria-hidden>
-        {[0, 1, 2, 3, 4, 5, 6].map((w) => (
-          <span
-            key={w}
-            className={"h-[5px] flex-1 rounded-[3px] " + (w === weekdayToday ? "bg-amber-400" : "bg-white/25")}
-          />
-        ))}
-      </div>
+      {art ? (
+        <FestiveWeek today={weekdayToday} />
+      ) : (
+        <div className="flex gap-1.5 px-5" aria-hidden>
+          {[0, 1, 2, 3, 4, 5, 6].map((w) => (
+            <span
+              key={w}
+              className={"h-[5px] flex-1 rounded-[3px] " + (w === weekdayToday ? "bg-amber-400" : "bg-white/25")}
+            />
+          ))}
+        </div>
+      )}
 
       {/* แถบถนน — สูงเท่ารูปรถพอดี (88px) ไม่งั้นรถล้นขึ้นไปทับแถบ 7 วัน
           รูปรถมีช่องว่างโปร่งใสใต้ล้อ ~20-23% ของกรอบ (วัดจากไฟล์: เหลืองจบที่ 74% เขียวจบที่ 78%)
@@ -113,6 +128,7 @@ export default function GarbageHomeCard({ className = "" }: { className?: string
         {spriteTruck && (
           <div className={"absolute bottom-0 left-3" + (moving ? " animate-truck-drive" : "")}>
             <TruckSprite number={spriteTruck.truckNumber} color={spriteTruck.truckColor} size={88} bob={false} />
+            {art && <art.TruckHat />}
           </div>
         )}
         <span className="absolute bottom-[26px] right-4 text-[10px] text-emerald-200">

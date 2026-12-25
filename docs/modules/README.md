@@ -22,6 +22,7 @@
 | พระสังข์หอบทอง (รับฝากขยะรีไซเคิล) | [recycle.md](recycle.md) | `/admin/recycle` |
 | Superadmin / สิทธิ์ | [superadmin-permissions.md](superadmin-permissions.md) | `/admin/superadmin` |
 | แจ้งเตือน / Audit log | [notifications-audit.md](notifications-audit.md) | `/admin/notifications` |
+| ธีมเทศกาลหน้าแรก | [festive.md](festive.md) | `/` (ตามช่วงวันที่) |
 | สถิติการเข้าชมเว็บไซต์ | [site-stats.md](site-stats.md) | `/` (การ์ดบนหน้าหลัก) |
 
 ## Convention โครงสร้างโมดูล
